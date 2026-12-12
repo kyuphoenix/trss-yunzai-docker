@@ -4,6 +4,8 @@ FROM node:24-slim
 # 支持在构建时通过 --build-arg 切换 Git 源（如 Gitee / 镜像源）
 ARG YUNZAI_REPO=https://github.com/TimeRainStarSky/Yunzai.git
 ARG GENSHIN_REPO=https://github.com/TimeRainStarSky/Yunzai-genshin.git
+ARG MIAO_REPO=https://github.com/yoimiya-kokomi/miao-plugin.git
+ARG GUOBA_REPO=https://github.com/guoba-yunzai/guoba-plugin.git
 
 ENV TZ=Asia/Shanghai \
     PUPPETEER_SKIP_DOWNLOAD=true \
@@ -37,12 +39,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 安装 pnpm
 RUN npm install -g pnpm
 
-# 构建阶段实时从 Git 拉取 TRSS-Yunzai 主仓库及 genshin 插件
+# 构建阶段实时从 Git 拉取 TRSS-Yunzai 主仓库及 genshin、miao-plugin、Guoba-Plugin 插件
 RUN git clone --depth 1 "${YUNZAI_REPO}" /app \
-    && git clone --depth 1 "${GENSHIN_REPO}" /app/plugins/genshin
+    && git clone --depth 1 "${GENSHIN_REPO}" /app/plugins/genshin \
+    && git clone --depth 1 "${MIAO_REPO}" /app/plugins/miao-plugin \
+    && git clone --depth 1 "${GUOBA_REPO}" /app/plugins/Guoba-Plugin
 
 # 安装项目及 workspace 插件依赖，并备份内置的 plugins、data、config 目录
 RUN pnpm install --prod \
+    && pnpm install --filter=guoba-plugin \
     && pnpm store prune \
     && mkdir -p /app/plugins /app/data /app/config \
     && cp -a /app/plugins /app/plugins_builtin \

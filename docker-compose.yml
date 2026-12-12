@@ -1,0 +1,20 @@
+services:
+  trss-yunzai:
+    image: ghcr.io/kyuphoenix/trss-yunzai-docker:latest
+    # 如需本地构建而非拉取 GHCR 镜像，可取消下一行注释：
+    # build: .
+    container_name: trss-yunzai
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      # 默认在容器内启动 Redis；如需使用外部 Redis，请设为 false
+      - START_REDIS=true
+    ports:
+      - "2536:2536"   # TRSS-Yunzai 默认 HTTP / WebSocket 端口
+      - "50831:50831" # 锅巴插件常用端口
+    volumes:
+      - ./plugins:/app/plugins
+      - ./data:/app/data
+      - ./config:/app/config
+    stdin_open: true
+    tty: true

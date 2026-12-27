@@ -5,7 +5,7 @@ set -e
 for base in plugins data config; do
   mkdir -p "/app/$base"
   if [ -d "/app/${base}_builtin" ]; then
-    for item in "/app/${base}_builtin"/*; do
+    for item in "/app/${base}_builtin"/* "/app/${base}_builtin"/.[!.]* "/app/${base}_builtin"/..?*; do
       [ -e "$item" ] || continue
       name=$(basename "$item")
       if [ ! -e "/app/$base/$name" ]; then
